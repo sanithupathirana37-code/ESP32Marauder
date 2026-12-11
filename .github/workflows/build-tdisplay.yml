@@ -1,0 +1,48 @@
+name: Build Marauder for TTGO T-Display
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout your fork
+        uses: actions/checkout@v4
+
+      - name: Add T-Display support to configs.h
+        run: python3 apply_tdisplay_patch.py
+
+      - name: Install arduino-cli
+        uses: arduino/setup-arduino-cli@v2
+
+      - name: Install ESP32 core and libraries
+        run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32@2.0.11
+          for L in "TFT_eSPI" "NimBLE-Arduino@1.4.0" "ArduinoJson@6.18.2" "Adafruit NeoPixel" "LinkedList" "Adafruit BusIO" "Adafruit Unified Sensor" "Adafruit MAX1704X" "TinyGPSPlus" "XPT2046_Touchscreen" "lvgl@7.11.0" "Adafruit GFX Library"; do
+            arduino-cli lib install "$L" || echo "Could not install $L (may not be needed)"
+          done
+
+      - name: Allow raw 802.11 frames (platform.txt patch)
+        run: |
+          P=$(find ~/.arduino15/packages/esp32/hardware/esp32/2.0.11 -name platform.txt)
+          sed -i 's|compiler.c.elf.libs=|compiler.c.elf.libs=-zmuldefs |' "$P"
+
+      - name: Use T-Display screen settings
+        run: cp tdisplay_User_Setup.h ~/Arduino/libraries/TFT_eSPI/User_Setup.h
+
+      - name: Compile
+        run: |
+          arduino-cli compile \
+            --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs,FlashFreq=80 \
+            --output-dir build \
+            esp32_marauder/esp32_marauder.ino
+
+      - name: Upload binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: marauder-tdisplay
+          path: build/*.bin
