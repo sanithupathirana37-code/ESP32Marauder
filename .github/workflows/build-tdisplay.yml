@@ -42,7 +42,15 @@ jobs:
         run: cp tdisplay_User_Setup.h ~/Arduino/libraries/TFT_eSPI/User_Setup.h
 
       - name: Add LED stub for T-Display
-        run: cp tdisplay_led_stub.cpp esp32_marauder/tdisplay_led_stub.cpp
+        run: |
+          echo "Files mentioning stickcLED:"
+          grep -rl "stickcLED" esp32_marauder || true
+          H=$(grep -rlE "class[[:space:]]+stickcLED" esp32_marauder --include=*.h | head -1)
+          echo "Header declaring stickcLED: $H"
+          if [ -z "$H" ]; then echo "Could not find the stickcLED header"; exit 1; fi
+          REL=${H#esp32_marauder/}
+          sed "s|stickc_led.h|$REL|" tdisplay_led_stub.cpp > esp32_marauder/tdisplay_led_stub.cpp
+          cat esp32_marauder/tdisplay_led_stub.cpp
 
       - name: Compile
         run: |
