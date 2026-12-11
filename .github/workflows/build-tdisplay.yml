@@ -41,6 +41,9 @@ jobs:
       - name: Use T-Display screen settings
         run: cp tdisplay_User_Setup.h ~/Arduino/libraries/TFT_eSPI/User_Setup.h
 
+      - name: Add LED stub for T-Display
+        run: cp tdisplay_led_stub.cpp esp32_marauder/tdisplay_led_stub.cpp
+
       - name: Compile
         run: |
           arduino-cli compile \
