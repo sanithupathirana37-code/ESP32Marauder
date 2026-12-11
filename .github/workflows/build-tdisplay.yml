@@ -22,7 +22,7 @@ jobs:
           arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
           arduino-cli core update-index
           arduino-cli core install esp32:esp32@2.0.11
-          for L in "TFT_eSPI" "NimBLE-Arduino@1.4.0" "ArduinoJson@6.18.2" "Adafruit NeoPixel" "LinkedList" "Adafruit BusIO" "Adafruit Unified Sensor" "Adafruit MAX1704X" "TinyGPSPlus" "XPT2046_Touchscreen" "lvgl@7.11.0" "Adafruit GFX Library"; do
+          for L in "MicroNMEA" "TFT_eSPI" "NimBLE-Arduino@1.4.0" "ArduinoJson@6.18.2" "Adafruit NeoPixel" "LinkedList" "Adafruit BusIO" "Adafruit Unified Sensor" "Adafruit MAX1704X" "TinyGPSPlus" "XPT2046_Touchscreen" "lvgl@7.11.0" "Adafruit GFX Library"; do
             arduino-cli lib install "$L" || echo "Could not install $L (may not be needed)"
           done
 
