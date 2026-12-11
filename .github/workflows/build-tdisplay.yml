@@ -26,6 +26,13 @@ jobs:
             arduino-cli lib install "$L" || echo "Could not install $L (may not be needed)"
           done
 
+      - name: Install libraries that only exist on GitHub
+        run: |
+          arduino-cli config set library.enable_unsafe_install true
+          arduino-cli lib install --git-url https://github.com/marian-craciunescu/ESP32Ping
+          arduino-cli lib install --git-url https://github.com/me-no-dev/ESPAsyncWebServer
+          arduino-cli lib install --git-url https://github.com/me-no-dev/AsyncTCP
+
       - name: Allow raw 802.11 frames (platform.txt patch)
         run: |
           P=$(find ~/.arduino15/packages/esp32/hardware/esp32/2.0.11 -name platform.txt)
